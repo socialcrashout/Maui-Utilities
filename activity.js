@@ -13,22 +13,21 @@ const {
 // CONFIG
 // =====================================================================
 const env = process.env;
-const envId = (v) => { const s = (v ?? '').toString().trim(); return s && s !== '0' ? s : ''; };
 
 const COORD = 'Coordinator';
 const RANKS = { // order = priority
-    'Staff Assistant': { roleId: envId(env.STAFF_ASSISTANT_ROLE_ID), messages: 50, shifts: 3 },
-    'Supervisor': { roleId: envId(env.SUPERVISOR_ROLE_ID), messages: 45, shifts: 3 },
-    'Assistant Manager': { roleId: envId(env.ASSISTANT_MANAGER_ROLE_ID), messages: 40, shifts: 2 },
-    'Manager': { roleId: envId(env.MANAGER_ROLE_ID), messages: 35, shifts: 1 },
-    [COORD]: { roleId: envId(env.COORDINATOR_ROLE_ID), messages: 30, shifts: 1 },
+    'Staff Assistant': { roleId: '1472133013214068808', messages: 50, shifts: 3 },
+    'Supervisor': { roleId: '1472133231443968021', messages: 45, shifts: 3 },
+    'Assistant Manager': { roleId: '1472133292252987525', messages: 40, shifts: 2 },
+    'Manager': { roleId: '1472133140335296554', messages: 35, shifts: 1 },
+    [COORD]: { roleId: '1556415017916829776', messages: 30, shifts: 1 },
 };
-const HRD_ROLE_ID = envId(env.HRD_ROLE_ID);
+const HRD_ROLE_ID = '1484374059079958758';
 const REPORT_HOUR_UTC = Number.parseInt(env.REPORT_HOUR_UTC ?? '20', 10);
 const DEFAULTS = {
-    intern_role_id: envId(env.MANAGEMENT_INTERN_ROLE_ID),
-    cohost_role_id: envId(env.COHOST_ROLE_ID) || '1484374059079958758',
-    report_channel_id: envId(env.REPORT_CHANNEL_ID),
+    intern_role_id: '1501342293968425042',
+    cohost_role_id: '1559328507165810708',
+    report_channel_id: '1560865652661555271',
 };
 
 // Custom emojis — change them here and they update everywhere.

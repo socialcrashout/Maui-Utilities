@@ -68,15 +68,15 @@ function quickContainer(heading, description) {
  * so a broken log channel never breaks the actual mod action.
  */
 async function sendModLogMessage(guild, payload) {
-    const channelId = process.env.MOD_LOG_CHANNEL_ID;
+    const channelId = '1538641855267209236';
     if (!channelId) {
-        console.warn('MOD_LOG_CHANNEL_ID is not set in .env — skipping mod log message.');
+        console.warn('Mod log channel ID is not set — skipping mod log message.');
         return;
     }
 
     const channel = await guild.channels.fetch(channelId).catch(() => null);
     if (!channel || !channel.isTextBased()) {
-        console.warn(`MOD_LOG_CHANNEL_ID (${channelId}) is invalid or not text-based.`);
+        console.warn(`Mod log channel ID (${channelId}) is invalid or not text-based.`);
         return;
     }
 

@@ -13,17 +13,16 @@ const {
 // CONFIG
 // =====================================================================
 const env = process.env;
-const envId = (v) => { const s = (v ?? '').toString().trim(); return s && s !== '0' ? s : ''; };
 
 const RANKS = {
-    Junior: envId(env.CORP_JUNIOR_ROLE_ID),
-    Senior: envId(env.CORP_SENIOR_ROLE_ID),
-    Head: envId(env.CORP_HEAD_ROLE_ID),
+    Junior: '1472133530468221052',
+    Senior: '1472133614274744444',
+    Head: '1472133662857498726',
 };
 const DEPARTMENTS = {
     HRD: {
         name: 'Human Resource Department',
-        roleId: envId(env.CORP_HUMAN_RESOURCES_ROLE_ID),
+        roleId: '1484374059079958758',
         requirements: {
             Junior: { messages: 50, shifts: 0, mode: 'or' },
             Senior: { messages: 45, shifts: 0, mode: 'or' },
@@ -32,7 +31,7 @@ const DEPARTMENTS = {
     },
     OPD: {
         name: 'Operations Department',
-        roleId: envId(env.CORP_OPERATIONS_ROLE_ID),
+        roleId: '1484374350089027585',
         requirements: {
             Junior: { messages: 50, shifts: 1, mode: 'or' },
             Senior: { messages: 45, shifts: 1, mode: 'or' },
@@ -41,7 +40,7 @@ const DEPARTMENTS = {
     },
     PRD: {
         name: 'Public Relations Department',
-        roleId: envId(env.CORP_PUBLIC_RELATIONS_ROLE_ID),
+        roleId: '1484374236243038351',
         requirements: {
             Junior: { messages: 50, shifts: 0, mode: 'or' },
             Senior: { messages: 45, shifts: 0, mode: 'or' },
@@ -49,13 +48,13 @@ const DEPARTMENTS = {
         },
     },
 };
-const CORP_HRD_ROLE_ID = envId(env.CORP_HRD_ROLE_ID);
-const CORP_LEADERSHIP_ROLE_ID = envId(env.CORP_LEADERSHIP_ROLE_ID);
-const CORP_SHIFT_LOGGER_ROLE_ID = envId(env.CORP_SHIFT_LOGGER_ROLE_ID);
-const REPORT_TIME_ZONE = env.CORP_REPORT_TIME_ZONE || 'America/New_York';
-const REPORT_HOUR = Number.parseInt(env.CORP_REPORT_HOUR || '12', 10);
+const CORP_HRD_ROLE_ID = '';
+const CORP_LEADERSHIP_ROLE_ID = '1471629811221794827';
+const CORP_SHIFT_LOGGER_ROLE_ID = '1471685460064469124';
+const REPORT_TIME_ZONE = 'America/New_York';
+const REPORT_HOUR = 12;
 const DEFAULTS = {
-    report_channel_id: envId(env.CORP_REPORT_CHANNEL_ID),
+    report_channel_id: '1561421004155125812',
 };
 
 // Custom emojis — change them here and they update everywhere.

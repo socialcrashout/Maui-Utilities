@@ -10,7 +10,10 @@ const { joinIdleVoiceChannel } = require('./voiceAutoJoin');
 const activity = require('./activity');
 const corporateActivity = require('./corporateActivity');
 
-const { DISCORD_TOKEN, CLIENT_ID, GUILD_ID, PREFIX } = process.env;
+const { DISCORD_TOKEN } = process.env;
+const CLIENT_ID = '1538639059457413190';
+const GUILD_ID = '1471165460467941419';
+const PREFIX = '-';
 
 const client = new Client({
     intents: [
