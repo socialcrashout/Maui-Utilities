@@ -5,7 +5,6 @@ const { Client, GatewayIntentBits, Collection, REST, Routes, Events } = require(
 const fs = require('fs');
 const path = require('path');
 const { connectDB } = require('./db');
-const ticketSystem = require('./ticketSystem');
 const { startRobloxGroupCounter } = require('./robloxGroupCounter');
 const { joinIdleVoiceChannel } = require('./voiceAutoJoin');
 const activity = require('./activity');
@@ -71,7 +70,6 @@ function loadPrefixCommands() {
             client.commands.set(command.name, command);
         }
     }
-    for (const command of ticketSystem.prefixCommands) client.commands.set(command.name, command);
     console.log(`loaded ${client.commands.size} prefix commands successfully.`);
 }
 
@@ -187,9 +185,6 @@ client.once(Events.ClientReady, c => {
     });
     activity.init(c).catch(err => console.error('Failed to start activity system:', err));
     corporateActivity.init(c).catch(err => console.error('Failed to start corporate activity system:', err));
-    ticketSystem.syncOpenTicketPermissions(c).catch(err => {
-        console.error('Failed to sync open ticket permissions:', err);
-    });
 });
 
 // ---------- Prefix commands ----------
@@ -218,14 +213,6 @@ client.on(Events.MessageCreate, async message => {
 
 // ---------- Slash commands ----------
 client.on(Events.InteractionCreate, async interaction => {
-    const ticketHandled = await ticketSystem.handleInteraction(interaction).catch(err => {
-        console.error('Error handling ticket interaction:', err);
-        if (interaction.isRepliable() && !interaction.replied && !interaction.deferred) {
-            return interaction.reply({ content: 'There was a problem handling that ticket action.', flags: 64 }).then(() => true).catch(() => true);
-        }
-        return true;
-    });
-    if (ticketHandled) return;
     if (!interaction.isChatInputCommand()) return;
 
     const { commandName } = interaction;
