@@ -1,6 +1,6 @@
 // Roblox group member counter. This edits one status message in the configured channel.
 const GROUP_ID = '377591137';
-const CHANNEL_ID = '1550940155681050725';
+const CHANNEL_ID = '1588287647392989287'; // Maui #member-count channel
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 const MARKER = `Roblox group ${GROUP_ID} member counter`;
 const COUNTER_SIGNATURE = '🎉 We are now at ';

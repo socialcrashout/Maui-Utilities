@@ -166,8 +166,6 @@ async function start() {
 
 client.once(Events.ClientReady, c => {
     console.log(`Logged in as ${c.user.tag} (PID ${process.pid})`);
-    const mainGuild = c.guilds.cache.get(GUILD_ID);
-    if (mainGuild) updateMemberCount(mainGuild);
     startRobloxGroupCounter(c);
     joinIdleVoiceChannel(c).catch(err => {
         console.error('Failed to join configured voice channel:', err.message);
@@ -281,23 +279,6 @@ client.on(Events.InteractionCreate, async interaction => {
         }
     }
 });
-
-// ---------- Member count channel ----------
-const MEMBER_COUNT_CHANNEL_ID = '1588287647392989287'; // member count channel
-
-async function updateMemberCount(guild) {
-    if (!/^\d{17,20}$/.test(MEMBER_COUNT_CHANNEL_ID)) return; // skip until a real ID is set
-    try {
-        const channel = await guild.channels.fetch(MEMBER_COUNT_CHANNEL_ID).catch(() => null);
-        if (!channel) return;
-        await channel.setName(`👥 Members: ${guild.memberCount}`);
-    } catch (err) {
-        console.error('Failed to update member count channel:', err);
-    }
-}
-
-client.on(Events.GuildMemberAdd, member => updateMemberCount(member.guild));
-client.on(Events.GuildMemberRemove, member => updateMemberCount(member.guild));
 
 // ---------- Safety nets ----------
 process.on('unhandledRejection', err => console.error('Unhandled rejection:', err));
