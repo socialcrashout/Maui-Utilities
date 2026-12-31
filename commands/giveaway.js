@@ -87,6 +87,14 @@ module.exports = {
                     option.setName('duration').setDescription('How long it runs, like 10m, 2h, 1d, 1w').setRequired(true))
                 .addIntegerOption(option =>
                     option.setName('winners').setDescription('How many winners (default 1)').setMinValue(1).setMaxValue(20))
+                .addStringOption(option =>
+                    option.setName('ping')
+                        .setDescription('Who to ping when the giveaway starts (default: no ping)')
+                        .setRequired(false)
+                        .addChoices(
+                            { name: 'Everyone', value: 'everyone' },
+                            { name: 'Here', value: 'here' },
+                        ))
         )
         .addSubcommand(sub =>
             sub
@@ -134,6 +142,7 @@ module.exports = {
             const prize = interaction.options.getString('prize').trim();
             const durationInput = interaction.options.getString('duration');
             const winners = interaction.options.getInteger('winners') ?? 1;
+            const ping = interaction.options.getString('ping') || null;
             const durationMs = parseDuration(durationInput, { cap: false });
 
             if (!durationMs) {
@@ -156,11 +165,12 @@ module.exports = {
                     prize,
                     winners,
                     durationMs,
+                    ping,
                 });
 
                 return interaction.editReply(privatePayload(
                     '🎉 Giveaway started',
-                    `**Prize:** ${gw.prize}\n**Winners:** ${gw.winners}\n**Length:** ${formatDuration(durationMs)}\n**Message:** https://discord.com/channels/${gw.guildId}/${gw.channelId}/${gw.messageId}`
+                    `**Prize:** ${gw.prize}\n**Winners:** ${gw.winners}\n**Length:** ${formatDuration(durationMs)}\n**Ping:** ${gw.ping ? (gw.ping === 'everyone' ? '@everyone' : '@here') : 'None'}\n**Message:** https://discord.com/channels/${gw.guildId}/${gw.channelId}/${gw.messageId}`
                 ));
             } catch (err) {
                 console.error('Failed to start giveaway:', err);

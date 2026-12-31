@@ -7,6 +7,7 @@ const giveawaySchema = new mongoose.Schema({
     hostId: { type: String, required: true },
     prize: { type: String, required: true },
     winners: { type: Number, default: 1 },
+    ping: { type: String, enum: ['everyone', 'here', null], default: null },
     entries: { type: [String], default: [] },
     winnerIds: { type: [String], default: [] },
     endsAt: { type: Date, required: true },

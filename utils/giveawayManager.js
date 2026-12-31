@@ -19,12 +19,14 @@ function buildGiveawayContainer(gw) {
     const container = new ContainerBuilder();
     const endUnix = Math.floor(new Date(gw.endsAt).getTime() / 1000);
 
+    const heading = gw.ended
+        ? '## <:mdecorated:1585139746705907723>  GIVEAWAY ENDED'
+        : '## <:mdecorated:1585139746705907723>  GIVEAWAY';
+    const pingLine = !gw.ended && (gw.ping === 'everyone' || gw.ping === 'here')
+        ? (gw.ping === 'everyone' ? '@everyone' : '@here')
+        : null;
     container.addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(
-            gw.ended
-                ? '## <:mdecorated:1585139746705907723>  GIVEAWAY ENDED'
-                : '## <:mdecorated:1585139746705907723>  GIVEAWAY'
-        )
+        new TextDisplayBuilder().setContent(pingLine ? `${pingLine}\n${heading}` : heading)
     );
     container.addTextDisplayComponents(
         new TextDisplayBuilder().setContent(`### ${gw.prize}`)
@@ -78,11 +80,15 @@ function buildGiveawayRow(gw) {
 function buildGiveawayPayload(gw) {
     const components = [buildGiveawayContainer(gw)];
     if (!gw.ended) components.push(buildGiveawayRow(gw));
-    return {
+    const payload = {
         components,
         flags: MessageFlags.IsComponentsV2,
         allowedMentions: { parse: [], users: gw.ended ? gw.winnerIds : [gw.hostId] },
     };
+    if (!gw.ended && (gw.ping === 'everyone' || gw.ping === 'here')) {
+        payload.allowedMentions.parse = ['everyone'];
+    }
+    return payload;
 }
 
 function pickWinners(entries, count) {
@@ -140,13 +146,14 @@ function scheduleTimer(client, gw) {
     timers.set(String(gw._id), timer);
 }
 
-async function startGiveaway({ client, guildId, channel, hostId, prize, winners, durationMs }) {
+async function startGiveaway({ client, guildId, channel, hostId, prize, winners, durationMs, ping }) {
     const gw = await Giveaway.create({
         guildId,
         channelId: channel.id,
         hostId,
         prize,
         winners,
+        ping: ping || null,
         endsAt: new Date(Date.now() + durationMs),
     });
 
