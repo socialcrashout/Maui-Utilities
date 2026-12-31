@@ -57,10 +57,10 @@ module.exports = {
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
                             [
-                                `### <:velici_emoji1:1484383090276302943> DM Command Used`,
-                                `<:summershark:1511396827520438392> Used by: ${interaction.user}`,
-                                `<:summershark:1511396827520438392> Sent to: ${targetUser}`,
-                                `<:summershark:1511396827520438392> Said: ${messageContent}`,
+                                `### <:velici_emoji1:1588286646191784047> DM Command Used`,
+                                `<:summershark:1588286663426179203> Used by: ${interaction.user}`,
+                                `<:summershark:1588286663426179203> Sent to: ${targetUser}`,
+                                `<:summershark:1588286663426179203> Said: ${messageContent}`,
                             ].join('\n')
                         )
                     );

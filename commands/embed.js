@@ -272,6 +272,11 @@ module.exports = {
         payload.attachments = imageData.files.map((file, index) => ({ id: String(index), filename: file.name }));
       }
 
+      // Never let a posted JSON ping @everyone / @here by accident.
+      const originalAllowed = payload.allowed_mentions && typeof payload.allowed_mentions === 'object' ? payload.allowed_mentions : {};
+      const allowedParse = Array.isArray(originalAllowed.parse) ? originalAllowed.parse.filter(type => type !== 'everyone') : ['users', 'roles'];
+      payload.allowed_mentions = { ...originalAllowed, parse: allowedParse };
+
       await interaction.client.rest.post(
         `/channels/${interaction.channelId}/messages`,
         { body: payload, files: imageData.files }

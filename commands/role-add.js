@@ -7,6 +7,7 @@ const {
     SlashCommandBuilder,
 } = require('discord.js');
 const { buildModContainer, containerPayload } = require('../utils/modcontainer');
+const { hasCommandAccess } = require('../utils/permissions');
 
 function privatePayload(heading, description, rows = []) {
     const container = buildModContainer({ heading, description });
@@ -20,7 +21,6 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('role-add')
         .setDescription('Give one role to everyone who has another selected role')
-        .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
         .addRoleOption(option => option
             .setName('target_role')
             .setDescription('The role to give to matching members')
@@ -31,8 +31,8 @@ module.exports = {
             .setRequired(true)),
 
     async execute(interaction) {
-        if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageRoles)) {
-            return interaction.reply(privatePayload('❌ Missing permission', 'You need the Manage Roles permission to use this command.'));
+        if (!hasCommandAccess(interaction.member)) {
+            return interaction.reply(privatePayload('❌ Missing permission', 'You do not have permission to use this command.'));
         }
 
         const guild = interaction.guild;

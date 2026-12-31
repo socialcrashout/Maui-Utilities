@@ -53,6 +53,7 @@ function containerPayload(container, extra = {}) {
     return {
         flags: MessageFlags.IsComponentsV2,
         components: [container],
+        allowedMentions: { parse: [] },
         ...extra
     };
 }

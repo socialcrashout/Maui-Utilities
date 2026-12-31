@@ -1,12 +1,12 @@
-const { PermissionFlagsBits } = require('discord.js');
+const { hasCommandAccess } = require('../utils/permissions');
 const { BOOST_THANKS_CHANNEL_ID, sendBoosterThanks } = require('../utils/boosterThanker');
 
 module.exports = {
     name: 'testboost',
     description: 'Preview the booster appreciation message',
     async execute(message) {
-        if (!message.member.permissions.has(PermissionFlagsBits.Administrator)) {
-            return message.reply('Only server administrators can run the booster preview.');
+        if (!hasCommandAccess(message.member)) {
+            return message.reply('You do not have permission to use this command.');
         }
 
         try {

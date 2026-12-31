@@ -3,7 +3,6 @@ const {
     ContainerBuilder,
     TextDisplayBuilder,
     MessageFlags,
-    InteractionResponseFlags,
 } = require('discord.js');
 
 const LOG_CHANNEL_ID = '1538641855267209236';
@@ -31,7 +30,7 @@ module.exports = {
         if (!interaction.member.roles.cache.has(ALLOWED_ROLE_ID)) {
             return interaction.reply({
                 content: 'You do not have permission to use this command.',
-                flags: InteractionResponseFlags.Ephemeral,
+                flags: MessageFlags.Ephemeral,
             });
         }
 
@@ -39,7 +38,7 @@ module.exports = {
         const useEmbed = interaction.options.getBoolean('embed') ?? false;
 
         // Acknowledge the interaction to avoid timing out when performing channel actions
-        await interaction.deferReply({ flags: InteractionResponseFlags.Ephemeral }).catch(() => null);
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral }).catch(() => null);
 
         if (useEmbed) {
             const container = new ContainerBuilder()
@@ -51,9 +50,10 @@ module.exports = {
             await interaction.channel.send({
                 components: [container],
                 flags: MessageFlags.IsComponentsV2,
+                allowedMentions: { parse: ['users', 'roles'] },
             });
         } else {
-            await interaction.channel.send({ content: messageContent });
+            await interaction.channel.send({ content: messageContent, allowedMentions: { parse: ['users', 'roles'] } });
         }
 
         await interaction.editReply({ content: 'Sent.' }).catch(async (err) => {
@@ -74,10 +74,10 @@ module.exports = {
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
                             [
-                                `### <:velici_emoji1:1484383090276302943> Say Command Used`,
-                                `<:summershark:1511396827520438392> Used by: ${interaction.user}`,
-                                `<:summershark:1511396827520438392> Said: ${messageContent}`,
-                                `<:summershark:1511396827520438392> Channel: ${interaction.channel}`,
+                                `### <:velici_emoji1:1588286646191784047> Say Command Used`,
+                                `<:summershark:1588286663426179203> Used by: ${interaction.user}`,
+                                `<:summershark:1588286663426179203> Said: ${messageContent}`,
+                                `<:summershark:1588286663426179203> Channel: ${interaction.channel}`,
                             ].join('\n')
                         )
                     );

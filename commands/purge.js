@@ -64,11 +64,11 @@ module.exports = {
                         .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(
                                 [
-                                    `### <:velici_emoji1:1484383090276302943> Purge Command Used`,
-                                    `<:summershark:1511396827520438392> Used by: ${interaction.user}`,
-                                    `<:summershark:1511396827520438392> Channel: ${interaction.channel}`,
-                                    `<:summershark:1511396827520438392> Amount: ${deleted.size}`,
-                                    `<:summershark:1511396827520438392> Target: ${targetUser ? targetUser : 'Any user'}`,
+                                    `### <:velici_emoji1:1588286646191784047> Purge Command Used`,
+                                    `<:summershark:1588286663426179203> Used by: ${interaction.user}`,
+                                    `<:summershark:1588286663426179203> Channel: ${interaction.channel}`,
+                                    `<:summershark:1588286663426179203> Amount: ${deleted.size}`,
+                                    `<:summershark:1588286663426179203> Target: ${targetUser ? targetUser : 'Any user'}`,
                                 ].join('\n')
                             )
                         );

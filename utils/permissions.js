@@ -1,4 +1,10 @@
-const MOD_ROLE_IDS = ['1471629811221794827', '1489662334275424386'];
+const LOCK_ROLE_ID = '1471629811221794827';
+const MOD_ROLE_IDS = [LOCK_ROLE_ID];
+
+/** True if the member has the command lock role (Leadership Team). */
+function hasCommandAccess(member) {
+    return Boolean(member?.roles?.cache?.has?.(LOCK_ROLE_ID));
+}
 
 /** The only roles allowed to use moderation commands. */
 function getModRoleIds() {
@@ -49,4 +55,4 @@ function canModerateTarget(guild, moderatorMember, targetMember) {
     return { ok: true };
 }
 
-module.exports = { hasModPermission, hasModRole, getModRoleIds, canModerateTarget };
+module.exports = { hasModPermission, hasModRole, getModRoleIds, canModerateTarget, hasCommandAccess, LOCK_ROLE_ID };

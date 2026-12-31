@@ -1,13 +1,12 @@
 require('dotenv').config({ override: true });
 
 const net = require('net');
-const { Client, GatewayIntentBits, Collection, REST, Routes, Events } = require('discord.js');
+const { Client, GatewayIntentBits, Collection, REST, Routes, Events, MessageFlags } = require('discord.js');
 const fs = require('fs');
 const path = require('path');
 const { connectDB } = require('./db');
 const { startRobloxGroupCounter } = require('./robloxGroupCounter');
 const { joinIdleVoiceChannel } = require('./voiceAutoJoin');
-const giveawayManager = require('./utils/giveawayManager');
 
 const { DISCORD_TOKEN } = process.env;
 const CLIENT_ID = '1538639059457413190';
@@ -167,11 +166,14 @@ async function start() {
 
 client.once(Events.ClientReady, c => {
     console.log(`Logged in as ${c.user.tag} (PID ${process.pid})`);
+    const mainGuild = c.guilds.cache.get(GUILD_ID);
+    if (mainGuild) updateMemberCount(mainGuild);
     startRobloxGroupCounter(c);
     joinIdleVoiceChannel(c).catch(err => {
         console.error('Failed to join configured voice channel:', err.message);
     });
-    giveawayManager.init(c).catch(err => console.error('Failed to start giveaway system:', err));
+    // Giveaway module: starts the timer that ends giveaways (survives restarts)
+    c.slashCommands.get('giveaway')?.initializeGiveaways?.(c);
 });
 
 // ---------- Prefix commands ----------
@@ -200,6 +202,51 @@ client.on(Events.MessageCreate, async message => {
 
 // ---------- Slash commands ----------
 client.on(Events.InteractionCreate, async interaction => {
+    // Autocomplete (e.g. /giveaway giveaway-ID suggestions)
+    if (interaction.isAutocomplete()) {
+        const command = client.slashCommands.get(interaction.commandName);
+        if (command && typeof command.autocomplete === 'function') {
+            try {
+                await command.autocomplete(interaction, client);
+            } catch (err) {
+                console.error(`Error in ${interaction.commandName} autocomplete:`, err);
+                if (!interaction.responded) await interaction.respond([]).catch(() => {});
+            }
+        }
+        return;
+    }
+
+    // Buttons / select menus / modals handled by slash commands (e.g. giveaway system)
+    if (
+        interaction.isStringSelectMenu() ||
+        interaction.isButton() ||
+        interaction.isModalSubmit() ||
+        (interaction.isUserSelectMenu && interaction.isUserSelectMenu()) ||
+        (interaction.isRoleSelectMenu && interaction.isRoleSelectMenu()) ||
+        (interaction.isChannelSelectMenu && interaction.isChannelSelectMenu())
+    ) {
+        const calledHandlers = new Set();
+        for (const command of client.slashCommands.values()) {
+            if (typeof command.handleComponent !== 'function') continue;
+            if (calledHandlers.has(command.handleComponent)) continue;
+            calledHandlers.add(command.handleComponent);
+            try {
+                const handled = await command.handleComponent(interaction, client);
+                if (handled) return;
+            } catch (err) {
+                console.error(`Error in ${command.data?.name}'s handleComponent:`, err);
+                if (!interaction.replied && !interaction.deferred) {
+                    await interaction.reply({
+                        content: 'Something went wrong handling that.',
+                        flags: MessageFlags.Ephemeral,
+                    }).catch(() => {});
+                }
+                return;
+            }
+        }
+        return;
+    }
+
     if (!interaction.isChatInputCommand()) return;
 
     const { commandName } = interaction;
@@ -236,7 +283,7 @@ client.on(Events.InteractionCreate, async interaction => {
 });
 
 // ---------- Member count channel ----------
-const MEMBER_COUNT_CHANNEL_ID = 'u can change this if u want'; // put a real channel ID here
+const MEMBER_COUNT_CHANNEL_ID = '1588287647392989287'; // member count channel
 
 async function updateMemberCount(guild) {
     if (!/^\d{17,20}$/.test(MEMBER_COUNT_CHANNEL_ID)) return; // skip until a real ID is set

@@ -60,6 +60,7 @@ module.exports = {
         await channel.send({
             components: [container],
             flags: MessageFlags.IsComponentsV2,
+            allowedMentions: { parse: [], users: [member.id] },
         }).catch(err => console.error('Failed to send welcome message:', err));
     },
 };

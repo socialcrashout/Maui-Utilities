@@ -58,6 +58,7 @@ module.exports = {
             await channel.send({
                 components: [makeMessageContainer(chunk)],
                 flags: MessageFlags.IsComponentsV2,
+                allowedMentions: { parse: ['users', 'roles'] },
             });
         }
 
@@ -72,10 +73,10 @@ module.exports = {
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
                             [
-                                `### <:velici_emoji1:1484383090276302943> Say Command Used`,
-                                `<:summershark:1511396827520438392> Used by: ${message.author}`,
-                                `<:summershark:1511396827520438392> Said: ${messageContent.slice(0, 1500)}${messageContent.length > 1500 ? '… (truncated in log)' : ''}`,
-                                `<:summershark:1511396827520438392> Channel: ${channel}`,
+                                `### <:velici_emoji1:1588286646191784047> Say Command Used`,
+                                `<:summershark:1588286663426179203> Used by: ${message.author}`,
+                                `<:summershark:1588286663426179203> Said: ${messageContent.slice(0, 1500)}${messageContent.length > 1500 ? '… (truncated in log)' : ''}`,
+                                `<:summershark:1588286663426179203> Channel: ${channel}`,
                             ].join('\n')
                         )
                     );

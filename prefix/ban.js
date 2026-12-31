@@ -9,12 +9,12 @@ module.exports = {
 
     async execute(message, args, client) {
         if (!hasModPermission(message.member)) {
-            return message.reply(containerPayload(quickContainer('<:lastupdated:1554330566244171836> Missing Permissions', "You don't have permission to ban members.")));
+            return message.reply(containerPayload(quickContainer('<:lastupdated:1588286669394677792> Missing Permissions', "You don't have permission to ban members.")));
         }
 
         const id = extractId(args[0]);
         if (!id) {
-            return message.reply(containerPayload(quickContainer('<:lastupdated:1554330566244171836> Invalid User', 'Usage: `ban @user|id [reason]`')));
+            return message.reply(containerPayload(quickContainer('<:lastupdated:1588286669394677792> Invalid User', 'Usage: `ban @user|id [reason]`')));
         }
 
         // Member is null if they aren't in the server, which is fine
@@ -22,7 +22,7 @@ module.exports = {
         const targetUser = targetMember ? targetMember.user : await resolveUser(client, id).catch(() => null);
 
         if (!targetUser) {
-            return message.reply(containerPayload(quickContainer('<:lastupdated:1554330566244171836> User Not Found', "Couldn't find a Discord user with that ID.")));
+            return message.reply(containerPayload(quickContainer('<:lastupdated:1588286669394677792> User Not Found', "Couldn't find a Discord user with that ID.")));
         }
 
         const reason = args.slice(1).join(' ') || 'No reason provided';
@@ -37,7 +37,7 @@ module.exports = {
         });
 
         if (!result.ok) {
-            return message.reply(containerPayload(quickContainer('<:lastupdated:1554330566244171836> Ban Failed', result.reason)));
+            return message.reply(containerPayload(quickContainer('<:lastupdated:1588286669394677792> Ban Failed', result.reason)));
         }
 
         return message.channel.send(result.payload);

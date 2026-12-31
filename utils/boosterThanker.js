@@ -22,7 +22,7 @@ async function sendBoosterThanks(guild, user) {
     return channel.send({
         components: [container],
         flags: MessageFlags.IsComponentsV2,
-        allowedMentions: { users: [user.id] },
+        allowedMentions: { parse: [], users: [user.id] },
     });
 }
 
