@@ -5,6 +5,8 @@ const {
 } = require('discord.js');
 const { buildModContainer, containerPayload } = require('../utils/modcontainer');
 
+const ALLOWED_ROLE_ID = '1471629811221794827'; // role allowed to use /embed
+
 function feedbackPayload(heading, description) {
   return containerPayload(buildModContainer({ heading, description }), {
     flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2,
@@ -204,9 +206,13 @@ for (let i = 1; i <= 10; i++) {
 }
 
 module.exports = {
-  data: data.setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
+  data,
 
   async execute(interaction) {
+    if (!interaction.member?.roles?.cache?.has(ALLOWED_ROLE_ID)) {
+      return interaction.reply(feedbackPayload('❌ Missing permission', 'You do not have permission to use this command.'));
+    }
+
     const jsonOption = interaction.options.getString('json');
     const fileOption = interaction.options.getAttachment('file');
 

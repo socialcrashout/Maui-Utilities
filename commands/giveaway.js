@@ -8,6 +8,8 @@ const { parseDuration, formatDuration } = require('../utils/duration');
 const { buildModContainer, containerPayload } = require('../utils/modcontainer');
 const giveawayManager = require('../utils/giveawayManager');
 
+const ALLOWED_ROLE_ID = '1471629811221794827'; // role allowed to use /giveaway
+
 function privatePayload(heading, description) {
     return containerPayload(buildModContainer({ heading, description }), {
         flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2,
@@ -76,7 +78,6 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('giveaway')
         .setDescription('Start, end, or reroll giveaways')
-        .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
         .addSubcommand(sub =>
             sub
                 .setName('start')
@@ -132,8 +133,8 @@ module.exports = {
         ),
 
     async execute(interaction) {
-        if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageMessages)) {
-            return interaction.reply(privatePayload('❌ Missing permission', 'You need the Manage Messages permission to use this command.'));
+        if (!interaction.member?.roles?.cache?.has(ALLOWED_ROLE_ID)) {
+            return interaction.reply(privatePayload('❌ Missing permission', 'You do not have permission to use this command.'));
         }
 
         const subcommand = interaction.options.getSubcommand();
