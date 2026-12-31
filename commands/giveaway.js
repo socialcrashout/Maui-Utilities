@@ -34,8 +34,10 @@ const {
     TextInputStyle,
     ChannelSelectMenuBuilder,
     RoleSelectMenuBuilder,
+    AttachmentBuilder,
 } = require('discord.js');
 const mongoose = require('mongoose');
+const path = require('path');
 
 /* ════════════════════════════════════════════════════════════════════════════
  *  CONFIG  (defaults — editable here, or live through /giveaway settings)
@@ -46,7 +48,7 @@ const CONFIG = {
     adminsBypassLock: false,   // true = Administrators can use /giveaway even without the lock role
     managerRoleIds: [],        // extra roles that can manage giveaways (only used when lockRoleId is empty)
     pingRoleId: '',            // the role used by the "Giveaway role" ping option
-    bannerUrl: 'https://yumi.onl/api/files/6aec07b6f106695b324a879c/raw',             // image shown at the bottom of every giveaway (https://...)
+    bannerUrl: 'attachment://footer.png',             // footer image at the bottom (local file or https:// URL)
     dmWinners: true,           // DM the winners when a giveaway ends
     logJoins: false,           // log every join / leave (noisy)
     publicParticipants: true,  // let anyone press the entries button to see who entered
@@ -159,6 +161,15 @@ const GiveawaySettings = mongoose.models.GiveawaySettings || mongoose.model('Giv
  *  SETTINGS (CONFIG defaults + per-server overrides)
  * ════════════════════════════════════════════════════════════════════════════ */
 const settingsCache = new Map();
+const FOOTER_ATTACHMENT = 'attachment://footer.png';
+const FOOTER_FILE = path.join(__dirname, '..', 'assets', 'giveaway-footer.png');
+const OLD_BANNER_URL = 'https://yumi.onl/api/files/6aec07b6f106695b324a879c/raw';
+
+function footerFiles(bannerUrl) {
+    return bannerUrl === FOOTER_ATTACHMENT
+        ? [new AttachmentBuilder(FOOTER_FILE, { name: 'footer.png' })]
+        : [];
+}
 
 async function getSettings(guildId) {
     const cached = settingsCache.get(guildId);
@@ -169,7 +180,7 @@ async function getSettings(guildId) {
         logChannelId: doc?.logChannelId ?? CONFIG.logChannelId,
         managerRoleIds: doc?.managerRoleIds ?? CONFIG.managerRoleIds,
         pingRoleId: doc?.pingRoleId ?? CONFIG.pingRoleId,
-        bannerUrl: doc?.bannerUrl ?? CONFIG.bannerUrl,
+        bannerUrl: doc?.bannerUrl === OLD_BANNER_URL ? FOOTER_ATTACHMENT : (doc?.bannerUrl ?? CONFIG.bannerUrl),
         dmWinners: doc?.dmWinners ?? CONFIG.dmWinners,
         logJoins: doc?.logJoins ?? CONFIG.logJoins,
         publicParticipants: doc?.publicParticipants ?? CONFIG.publicParticipants,
@@ -360,8 +371,9 @@ async function refreshMessage(client, g) {
     const s = await getSettings(g.guildId);
     const msg = await fetchGiveawayMessage(client, g);
     if (!msg) return null;
+    const files = footerFiles(s.bannerUrl);
     await msg
-        .edit({ ...buildGiveaway(g, s), allowedMentions: { parse: [] } })
+        .edit({ ...buildGiveaway(g, s), ...(files.length ? { files } : {}), allowedMentions: { parse: [] } })
         .catch((err) => console.error(`[giveaway] failed to edit message for ${g.giveawayId}:`, err.message));
     return msg;
 }
@@ -630,7 +642,7 @@ async function buildSettingsPanel(guildId) {
                     `**DM winners:** ${on(s.dmWinners)}`,
                     `**Log joins & leaves:** ${on(s.logJoins)}`,
                     `**Public entries list:** ${on(s.publicParticipants)}`,
-                    `**Banner:** ${s.bannerUrl ? `[image](${s.bannerUrl})` : 'None'}`,
+                    `**Banner:** ${s.bannerUrl === FOOTER_ATTACHMENT ? 'Default footer image' : s.bannerUrl ? `[image](${s.bannerUrl})` : 'None'}`,
                 ].join('\n')
             )
         );
@@ -696,7 +708,7 @@ async function appearanceModal(guildId) {
                 style: TextInputStyle.Paragraph,
                 value: Object.entries(s.texts).map(([k, v]) => `${k}=${v}`).join('\n'),
             }),
-            textRow('banner', 'Banner image URL (blank = none)', { required: false, value: s.bannerUrl, max: 500 })
+            textRow('banner', 'Banner image URL (or leave default footer)', { required: false, value: s.bannerUrl, max: 500 })
         );
 }
 
@@ -807,7 +819,8 @@ async function submitCreate(interaction, client, parts) {
         cancelled: false,
     };
 
-    const msg = await channel.send({ ...buildGiveaway(doc, s), allowedMentions: mentionsFor(doc) });
+    const files = footerFiles(s.bannerUrl);
+    const msg = await channel.send({ ...buildGiveaway(doc, s), ...(files.length ? { files } : {}), allowedMentions: mentionsFor(doc) });
     doc.messageId = msg.id;
     try {
         await Giveaway.create(doc);
@@ -1080,7 +1093,7 @@ async function handleSettingsComponent(interaction, client, parts) {
             for (const [k, v] of Object.entries(emojiParsed.out)) {
                 if (!isValidEmoji(v)) errors.push(`Invalid emoji for \`${k}\`: ${v || '(empty)'}`);
             }
-            if (banner && !/^https?:\/\/\S+$/i.test(banner)) errors.push('The banner must be a valid https:// image link.');
+            if (banner && banner !== FOOTER_ATTACHMENT && !/^https?:\/\/\S+$/i.test(banner)) errors.push('The banner must be a valid https:// image link.');
             if (errors.length) {
                 return interaction.reply(ephemeral(`${s0.emojis.error} Nothing was saved:\n${errors.slice(0, 8).map((x) => `• ${x}`).join('\n')}`));
             }
