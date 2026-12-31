@@ -7,8 +7,6 @@ const path = require('path');
 const { connectDB } = require('./db');
 const { startRobloxGroupCounter } = require('./robloxGroupCounter');
 const { joinIdleVoiceChannel } = require('./voiceAutoJoin');
-const activity = require('./activity');
-const corporateActivity = require('./corporateActivity');
 
 const { DISCORD_TOKEN } = process.env;
 const CLIENT_ID = '1538639059457413190';
@@ -92,21 +90,7 @@ function loadSlashCommands() {
         }
     }
 
-    // HRD activity commands (activity.js). These win over a same-named file in /commands.
-    for (const command of activity.commands) {
-        const json = command.data.toJSON();
-        const existing = slashData.findIndex(d => d.name === json.name);
-        if (existing !== -1) slashData.splice(existing, 1);
-        client.slashCommands.set(json.name, command);
-        slashData.push(json);
-    }
-    for (const command of corporateActivity.commands) {
-        const json = command.data.toJSON();
-        const existing = slashData.findIndex(d => d.name === json.name);
-        if (existing !== -1) slashData.splice(existing, 1);
-        client.slashCommands.set(json.name, command);
-        slashData.push(json);
-    }
+
     console.log(`Loaded ${client.slashCommands.size} slash commands.`);
     return slashData;
 }
@@ -186,8 +170,6 @@ client.once(Events.ClientReady, c => {
     joinIdleVoiceChannel(c).catch(err => {
         console.error('Failed to join configured voice channel:', err.message);
     });
-    activity.init(c).catch(err => console.error('Failed to start activity system:', err));
-    corporateActivity.init(c).catch(err => console.error('Failed to start corporate activity system:', err));
 });
 
 // ---------- Prefix commands ----------

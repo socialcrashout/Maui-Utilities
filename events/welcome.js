@@ -23,6 +23,15 @@ module.exports = {
         const container = new ContainerBuilder()
             // no .setAccentColor() call = no accent color bar
 
+            // Banner image (at the top)
+            .addMediaGalleryComponents(
+                new MediaGalleryBuilder().addItems(
+                    new MediaGalleryItemBuilder().setURL(
+                        'https://yumi.onl/api/files/6ac164c95ec612542f6d95fd/raw'
+                    )
+                )
+            )
+
             // Title + intro text
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
@@ -45,15 +54,6 @@ module.exports = {
                         '• Stay in the loop with our latest announcements, updates, and information through **<#1556059223798845460>**.',
                         '• Most importantly, have fun, get involved, and enjoy everything Maui has to offer!',
                     ].join('\n')
-                )
-            )
-
-            // Banner image (below the text)
-            .addMediaGalleryComponents(
-                new MediaGalleryBuilder().addItems(
-                    new MediaGalleryItemBuilder().setURL(
-                        'https://yumi.onl/api/files/6ac164c95ec612542f6d95fd/raw'
-                    )
                 )
             );
 
