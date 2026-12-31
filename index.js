@@ -7,6 +7,7 @@ const path = require('path');
 const { connectDB } = require('./db');
 const { startRobloxGroupCounter } = require('./robloxGroupCounter');
 const { joinIdleVoiceChannel } = require('./voiceAutoJoin');
+const giveawayManager = require('./utils/giveawayManager');
 
 const { DISCORD_TOKEN } = process.env;
 const CLIENT_ID = '1538639059457413190';
@@ -170,6 +171,7 @@ client.once(Events.ClientReady, c => {
     joinIdleVoiceChannel(c).catch(err => {
         console.error('Failed to join configured voice channel:', err.message);
     });
+    giveawayManager.init(c).catch(err => console.error('Failed to start giveaway system:', err));
 });
 
 // ---------- Prefix commands ----------
