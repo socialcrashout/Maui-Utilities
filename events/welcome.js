@@ -13,8 +13,12 @@ module.exports = {
     name: 'guildMemberAdd',
     once: false,
     async execute(member) {
-        const channel = member.guild.channels.cache.get(WELCOME_CHANNEL_ID);
-        if (!channel) return;
+        const channel = member.guild.channels.cache.get(WELCOME_CHANNEL_ID)
+            || await member.guild.channels.fetch(WELCOME_CHANNEL_ID).catch(() => null);
+        if (!channel) {
+            console.error(`Welcome channel ${WELCOME_CHANNEL_ID} was not found.`);
+            return;
+        }
 
         const container = new ContainerBuilder()
             // no .setAccentColor() call = no accent color bar
@@ -56,6 +60,6 @@ module.exports = {
         await channel.send({
             components: [container],
             flags: MessageFlags.IsComponentsV2,
-        });
+        }).catch(err => console.error('Failed to send welcome message:', err));
     },
 };
