@@ -7,7 +7,7 @@ const {
 } = require('discord.js');
 
 // ==== CONFIG ====
-const WELCOME_CHANNEL_ID = '1471165462099394725';
+const WELCOME_CHANNEL_ID = '1568743856810360912';
 
 module.exports = {
     name: 'guildMemberAdd',
